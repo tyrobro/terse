@@ -23,5 +23,7 @@ Plan: see the project document ("Ternary LLM on free GPUs: PTQ vs QAT vs hybrid"
 
 Write each Phase 0 decision here with the date and the evidence.
 
-- (pending) Primary model, decided from `python -m src.export.check_block_compat <model>` output.
-- (pending) Architecture variant V1 or V2, decided from the smoke test.
+- 2026-12-21 Primary model: Qwen3-0.6B. SmolLM2-360M (hidden size 960) fails the 256-wide block check; its smoke-test TQ2_0 file kept only ffn_down as TQ2_0 and stored six layer types as Q4_0. Qwen3-0.6B stores all seven layer types as TQ2_0. Evidence: results/raw/step3_inspect_*.txt
+- 2026-12-21 Architecture: V1 (stock). V1 converts and runs in llama.cpp; V2 (extra SubLN weights) fails in convert_hf_to_gguf.py with "Can not map tensor 'model.layers.0.mlp.down_subln.weight'". V2 stays an ablation and would need a llama.cpp change.
+- 2026-12-21 Build: llama.cpp 336d459 built with MSVC /arch:AVX2 (via native detection). The final benchmark build is decided in Phase 7.
+- 2026-12-21 Reporting: always give two sizes. Qwen3-0.6B TQ2_0 = 230 MiB total, of which 121.7 MiB is the token embedding (Q6_K) and 108.3 MiB the ternary block weights.
