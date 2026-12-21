@@ -1,0 +1,10 @@
+# Laptop (CPU-only) environment. Install torch separately first, see README.
+transformers
+datasets
+huggingface_hub
+safetensors
+numpy
+pandas
+pyyaml
+psutil
+tqdm

@@ -1,0 +1,32 @@
+/cmake
+/conda
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Secrets and tracking
+.env
+wandb/
+
+# Big files: never commit these (they go to the Hugging Face Hub)
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+checkpoints/
+models/
+data/
+
+# External runtimes are cloned here, not committed (we record their commit hashes instead)
+third_party/
+
+# Scratch
+results/tmp/
+*.log
+
+# Miniconda is installed inside this folder
+/conda/
