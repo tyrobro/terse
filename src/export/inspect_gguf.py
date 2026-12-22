@@ -46,7 +46,8 @@ def main() -> int:
         g[0] += 1
         g[1] += n
         g[2] += b
-        if len(t.shape) == 2:
+        # llama-quantize writes 4-D shape records ([cols, rows, 1, 1]); count only dims > 1.
+        if sum(1 for d in t.shape if int(d) > 1) == 2:
             bucket = block_lin if t.name.startswith("blk.") else outside
             e = bucket.setdefault(ttype, [0, 0])
             e[0] += n
