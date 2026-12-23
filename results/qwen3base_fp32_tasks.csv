@@ -1,0 +1,8 @@
+task,metric,lmeval_qwen3base_fp32
+arc_easy,acc_norm,58.0 ± 1.0
+arc_challenge,acc_norm,38.1 ± 1.4
+boolq,acc,70.0 ± 0.8
+piqa,acc_norm,69.8 ± 1.1
+hellaswag,acc_norm,53.8 ± 0.5
+winogrande,acc,58.7 ± 1.4
+average (6 tasks),,58.1

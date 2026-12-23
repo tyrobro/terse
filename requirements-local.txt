@@ -8,3 +8,4 @@ pandas
 pyyaml
 psutil
 tqdm
+lm_eval[hf]
