@@ -24,13 +24,13 @@ def load_tokens(tokenizer, text_path: str):
     return tokenizer(text, add_special_tokens=False)["input_ids"]
 
 
-def load_model(path: str, dtype: str = "float32"):
+def load_model(path: str, dtype: str = "float32", device: str = "cpu"):
     torch_dtype = getattr(torch, dtype)
     try:
         model = AutoModelForCausalLM.from_pretrained(path, dtype=torch_dtype)
     except TypeError:  # older transformers versions call it torch_dtype
         model = AutoModelForCausalLM.from_pretrained(path, torch_dtype=torch_dtype)
-    return model.eval()
+    return model.to(device).eval()
 
 
 @torch.no_grad()
@@ -73,6 +73,7 @@ def main() -> None:
     ap.add_argument("--chunks", type=int, default=-1, help="number of windows (-1 = whole file)")
     ap.add_argument("--dtype", choices=["float32", "bfloat16", "float16"], default="float32")
     ap.add_argument("--threads", type=int, default=0, help="torch CPU threads (0 = default)")
+    ap.add_argument("--device", default="cpu", help="cpu or cuda")
     args = ap.parse_args()
 
     if args.threads > 0:
@@ -80,7 +81,7 @@ def main() -> None:
     tok = AutoTokenizer.from_pretrained(args.model)
     ids = load_tokens(tok, args.text)
     print(f"{len(ids)} tokens, {len(ids) // args.ctx} full windows of {args.ctx}")
-    model = load_model(args.model, args.dtype)
+    model = load_model(args.model, args.dtype, args.device)
     res = evaluate_ppl(model, ids, args.ctx, args.chunks)
     print(f"Final estimate: PPL = {res['ppl']:.4f} +/- {res['err']:.5f}  ({res['chunks']} chunks, {res['scored_tokens']} tokens)")
 

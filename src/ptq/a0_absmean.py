@@ -31,7 +31,7 @@ SIDE_FILES = [
 
 def save_checkpoint(model, src_dir: Path, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    state = {k: v.detach().clone().to(torch.float16).contiguous() for k, v in model.state_dict().items()}
+    state = {k: v.detach().cpu().clone().to(torch.float16).contiguous() for k, v in model.state_dict().items()}
     if getattr(model.config, "tie_word_embeddings", False):
         state.pop("lm_head.weight", None)  # tied: store the embedding once
     save_file(state, str(out_dir / "model.safetensors"), metadata={"format": "pt"})
@@ -49,6 +49,7 @@ def main() -> None:
     ap.add_argument("--chunks", type=int, default=-1)
     ap.add_argument("--dtype", choices=["float32", "bfloat16", "float16"], default="float32")
     ap.add_argument("--threads", type=int, default=0)
+    ap.add_argument("--device", default="cpu", help="cpu or cuda")
     ap.add_argument("--save", default=None, help="directory to save the ternary checkpoint")
     args = ap.parse_args()
 
@@ -56,7 +57,7 @@ def main() -> None:
         torch.set_num_threads(args.threads)
     tok = AutoTokenizer.from_pretrained(args.model)
     ids = load_tokens(tok, args.text)
-    model = load_model(args.model, args.dtype)
+    model = load_model(args.model, args.dtype, args.device)
 
     stats = ternarize_block_linears(model)
     print(
