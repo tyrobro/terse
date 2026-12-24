@@ -25,6 +25,17 @@ METRIC = {
 }
 ORDER = list(METRIC)
 
+# Extra tasks: reported next to the table but NOT part of the six-task average.
+# Each entry lists the result keys to try, in order.
+EXTRA = {
+    "triviaqa": ["exact_match,remove_whitespace", "exact_match,none", "exact_match"],
+    "mmlu_continuation": ["acc_norm,none", "acc_norm"],
+}
+
+
+def _stderr_key(key: str) -> str:
+    return key.replace(",", "_stderr,", 1) if "," in key else key + "_stderr"
+
 
 def find_results(path: str) -> Path:
     p = Path(path)
@@ -50,6 +61,15 @@ def read_run(path: str) -> dict:
         if value is None:
             raise KeyError(f"{task}: metric {metric} not found in {sorted(r)}")
         out[task] = (float(value), None if err in (None, "N/A") else float(err))
+    for task, keys in EXTRA.items():
+        r = results.get(task)
+        if r is None:
+            continue
+        key = next((k for k in keys if k in r), None)
+        if key is None:
+            continue
+        err = r.get(_stderr_key(key))
+        out[task] = (float(r[key]), None if err in (None, "N/A") else float(err))
     return out
 
 
@@ -82,6 +102,16 @@ def main() -> None:
         else:
             avg_row.append("incomplete")
     rows.append(avg_row)
+    for task in EXTRA:
+        if any(task in run for run in runs):
+            row = [f"{task} (extra)", EXTRA[task][0].split(",")[0]]
+            for run in runs:
+                if task in run:
+                    v, e = run[task]
+                    row.append(f"{100 * v:.1f}" + (f" ± {100 * e:.1f}" if e is not None else ""))
+                else:
+                    row.append("n/a")
+            rows.append(row)
 
     header = ["task", "metric"] + names
     widths = [max(len(str(r[i])) for r in [header] + rows) for i in range(len(header))]
