@@ -29,7 +29,7 @@ ORDER = list(METRIC)
 # Each entry lists the result keys to try, in order.
 EXTRA = {
     "triviaqa": ["exact_match,remove_whitespace", "exact_match,none", "exact_match"],
-    "mmlu_continuation": ["acc_norm,none", "acc_norm"],
+    "mmlu_continuation": ["acc,none", "acc"],  # group aggregate: the harness does not aggregate acc_norm
 }
 
 
@@ -63,6 +63,9 @@ def read_run(path: str) -> dict:
         out[task] = (float(value), None if err in (None, "N/A") else float(err))
     for task, keys in EXTRA.items():
         r = results.get(task)
+        if r is None and task == "mmlu_continuation":  # fall back to the shortest group-like key
+            cands = [k for k in results if "mmlu" in k and "continuation" in k and "::" not in k]
+            r = results[min(cands, key=len)] if cands else None
         if r is None:
             continue
         key = next((k for k in keys if k in r), None)

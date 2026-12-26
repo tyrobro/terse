@@ -68,7 +68,12 @@ def main() -> None:
     print(f"Final estimate: PPL = {res['ppl']:.4f} +/- {res['err']:.5f}  ({res['chunks']} chunks, {res['scored_tokens']} tokens)")
 
     if args.save:
-        save_checkpoint(model, Path(args.model), Path(args.save))
+        src = Path(args.model)
+        if not src.is_dir():  # a Hub id: fetch only the small config/tokenizer files
+            from huggingface_hub import snapshot_download
+
+            src = Path(snapshot_download(args.model, allow_patterns=["*.json", "*.txt", "*.model"]))
+        save_checkpoint(model, src, Path(args.save))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,271 @@
+{
+  "n_items": 1000,
+  "valid_json_rate": 0.993,
+  "extract_valid_json_rate": 1.0,
+  "extract_field_acc": 0.9931,
+  "extract_exact_match": 0.974,
+  "tool_valid_json_rate": 0.986,
+  "tool_selection_acc": 0.756,
+  "tool_arg_acc": 0.607,
+  "config": {
+    "model": "HuggingFaceTB/SmolLM2-360M",
+    "dtype": "float32",
+    "n": 1000,
+    "shots": 3,
+    "test_seed": 1234,
+    "shot_seed": 7,
+    "seconds": 324
+  },
+  "samples": [
+    {
+      "kind": "extract",
+      "gold": {
+        "customer": "Alice Cho",
+        "item": "lamp",
+        "quantity": 2,
+        "price": 58,
+        "date": "June 8"
+      },
+      "output": "{\"customer\": \"Alice Cho\", \"item\": \"lamp\", \"quantity\": 2, \"price\": 58, \"date\": \"June 8\"}"
+    },
+    {
+      "kind": "tool",
+      "gold": {
+        "tool": "get_weather",
+        "arguments": {
+          "city": "Lisbon"
+        }
+      },
+      "output": "{\"tool\": \"get_weather\", \"arguments\": {\"city\": \"Lisbon\"}}"
+    },
+    {
+      "kind": "extract",
+      "gold": {
+        "customer": "Tara Petrov",
+        "item": "backpack",
+        "quantity": 9,
+        "price": 54,
+        "date": "March 23"
+      },
+      "output": "{\"customer\": \"Tara Petrov\", \"item\": \"backpack\", \"quantity\": 9, \"price\": 54, \"date\": \"March 23\"}"
+    },
+    {
+      "kind": "tool",
+      "gold": {
+        "tool": "get_weather",
+        "arguments": {
+          "city": "Quito"
+        }
+      },
+      "output": "{\"tool\": \"get_weather\", \"arguments\": {\"city\": \"Quito\"}}"
+    },
+    {
+      "kind": "extract",
+      "gold": {
+        "name": "Vera Rossi",
+        "age": 48,
+        "role": "carpenter",
+        "city": "Nairobi"
+      },
+      "output": "{\"name\": \"Vera Rossi\", \"age\": 48, \"role\": \"carpenter\", \"city\": \"Nairobi\"}"
+    },
+    {
+      "kind": "tool",
+      "gold": {
+        "tool": "search_web",
+        "arguments": {
+          "query": "history of the bicycle"
+        }
+      },
+      "output": "{\"tool\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}"
+    },
+    {
+      "kind": "extract",
+      "gold": {
+        "customer": "Chen Usman",
+        "item": "umbrella",
+        "quantity": 6,
+        "price": 443,
+        "date": "June 9"
+      },
+      "output": "{\"customer\": \"Chen Usman\", \"item\": \"umbrella\", \"quantity\": 6, \"price\": 443, \"date\": \"June 9\"}"
+    },
+    {
+      "kind": "tool",
+      "gold": {
+        "tool": "set_alarm",
+        "arguments": {
+          "time": "4:45 am"
+        }
+      },
+      "output": "{\"tool\": \"set_alarm\", \"arguments\": {\"time\": \"4:45 am\"}}"
+    },
+    {
+      "kind": "extract",
+      "gold": {
+        "title": "Spring Concert",
+        "venue": "Riverside Park",
+        "city": "Pune",
+        "date": "December 16"
+      },
+      "output": "{\"title\": \"Spring Concert\", \"venue\": \"Riverside Park\", \"city\": \"Pune\", \"date\": \"December 16\"}"
+    },
+    {
+      "kind": "tool",
+      "gold": {
+        "tool": "add_calendar_event",
+        "arguments": {
+          "title": "Book Sale",
+          "date": "January 3"
+        }
+      },
+      "output": "{\"tool\": \"set_alarm\", \"arguments\": {\"time\": \"January 3\"}}"
+    },
+    {
+      "kind": "extract",
+      "gold": {
+        "title": "Book Sale",
+        "venue": "Grand Hall",
+        "city": "Lima",
+        "date": "March 1"
+      },
+      "output": "{\"title\": \"Book Sale\", \"venue\": \"Grand Hall\", \"city\": \"Lima\", \"date\": \"March 1\"}"
+    },
+    {
+      "kind": "tool",
+      "gold": {
+        "tool": "send_email",
+        "arguments": {
+          "to": "Quinn",
+          "subject": "tomorrow's meeting"
+        }
+      },
+      "output": "{\"tool\": \"convert_currency\", \"arguments\": {\"amount\": \"100\", \"from_currency\": \"USD\", \"to_currency\": \"EUR\"}}"
+    },
+    {
+      "kind": "extract",
+      "gold": {
+        "title": "Food Festival",
+        "venue": "Grand Hall",
+        "city": "Prague",
+        "date": "May 22"
+      },
+      "output": "{\"title\": \"Food Festival\", \"venue\": \"Grand Hall\", \"city\": \"Prague\", \"date\": \"May 22\"}"
+    },
+    {
+      "kind": "tool",
+      "gold": {
+        "tool": "get_weather",
+        "arguments": {
+          "city": "Cairo"
+        }
+      },
+      "output": "{\"tool\": \"get_weather\", \"arguments\": {\"city\": \"Cairo\"}}"
+    },
+    {
+      "kind": "extract",
+      "gold": {
+        "name": "Elena Yilmaz",
+        "age": 48,
+        "role": "nurse",
+        "city": "Austin"
+      },
+      "output": "{\"name\": \"Elena Yilmaz\", \"age\": 48, \"role\": \"nurse\", \"city\": \"Austin\"}"
+    },
+    {
+      "kind": "tool",
+      "gold": {
+        "tool": "send_email",
+        "arguments": {
+          "to": "Katya",
+          "subject": "the team lunch"
+        }
+      },
+      "output": "{\"tool\": \"add_calendar_event\", \"arguments\": {\"title\": \"the team lunch\", \"date\": \"2019-01-01\"},\"subject\": \"the team lunch\"}"
+    },
+    {
+      "kind": "extract",
+      "gold": {
+        "customer": "Bruno Zhang",
+        "item": "cushion",
+        "quantity": 9,
+        "price": 459,
+        "date": "March 15"
+      },
+      "output": "{\"customer\": \"Bruno Zhang\", \"item\": \"cushion\", \"quantity\": 9, \"price\": 459, \"date\": \"March 15\"}"
+    },
+    {
+      "kind": "tool",
+      "gold": {
+        "tool": "add_calendar_event",
+        "arguments": {
+          "title": "Food Festival",
+          "date": "May 9"
+        }
+      },
+      "output": "{\"tool\": \"add_calendar_event\", \"arguments\": {\"title\": \"Food Festival\", \"date\": \"May 9\"}}"
+    },
+    {
+      "kind": "extract",
+      "gold": {
+        "name": "Nikhil Novak",
+        "age": 68,
+        "role": "carpenter",
+        "city": "Toronto"
+      },
+      "output": "{\"name\": \"Nikhil Novak\", \"age\": 68, \"role\": \"carpenter\", \"city\": \"Toronto\"}"
+    },
+    {
+      "kind": "tool",
+      "gold": {
+        "tool": "convert_currency",
+        "arguments": {
+          "amount": 842,
+          "from_currency": "CAD",
+          "to_currency": "JPY"
+        }
+      },
+      "output": "{\"tool\": \"convert_currency\", \"arguments\": {\"amount\": 842, \"from_currency\": \"CAD\", \"to_currency\": \"JPY\"}}"
+    },
+    {
+      "kind": "extract",
+      "gold": {
+        "title": "Science Expo",
+        "venue": "Grand Hall",
+        "city": "Oslo",
+        "date": "October 9"
+      },
+      "output": "{\"title\": \"Science Expo\", \"venue\": \"Grand Hall\", \"city\": \"Osaka\", \"date\": \"October 9\"}"
+    },
+    {
+      "kind": "tool",
+      "gold": {
+        "tool": "set_alarm",
+        "arguments": {
+          "time": "6:45 am"
+        }
+      },
+      "output": "{\"tool\": \"set_alarm\", \"arguments\": {\"time\": \"6:45 am\"}}"
+    },
+    {
+      "kind": "extract",
+      "gold": {
+        "name": "Grace Bianchi",
+        "age": 37,
+        "role": "nurse",
+        "city": "Hanoi"
+      },
+      "output": "{\"name\": \"Grace Bianchi\", \"age\": 37, \"role\": \"nurse\", \"city\": \"Hanoi\"}"
+    },
+    {
+      "kind": "tool",
+      "gold": {
+        "tool": "search_web",
+        "arguments": {
+          "query": "origin of the word robot"
+        }
+      },
+      "output": "{\"tool\": \"search_web\", \"arguments\": {\"query\": \"robot\"}}"
+    }
+  ]
+}

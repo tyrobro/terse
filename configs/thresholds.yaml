@@ -1,0 +1,78 @@
+# TERSE pre-registered thresholds.
+# status: FROZEN. Review the numbers, then change STATUS to FROZEN, fill in frozen_on, and commit with the
+# message "FREEZE thresholds". After that commit this file must not change (add a new file if a rule must
+# change, and say why in the README).
+status: FROZEN
+frozen_on: 2026-12-24
+
+protocol:
+  harness: lm-evaluation-harness 0.4.13 (fp32, zero-shot unless stated), Kaggle T4 GPU
+  six_tasks: {arc_easy: acc_norm, arc_challenge: acc_norm, boolq: acc, piqa: acc_norm, hellaswag: acc_norm, winogrande: acc}
+  six_task_average: plain mean of the six metrics above
+  perplexity: WikiText-2 test, full file, 2048-token windows, second half of each window scored (src/eval/perplexity.py)
+  struct_probe: src/eval/struct_probe.py, 1000 items, seed 1234, 3-shot (seed 7); valid_json_rate is over all 1000 items
+  needle_probe: src/eval/needle_probe.py, 180 items (512/1024/2048 tokens x depth 0.1/0.5/0.9), seed 4321
+  triviaqa: 5-shot, first 2000 questions, exact_match (remove_whitespace filter)
+  mmlu_cloze: mmlu_continuation, 0-shot, first 100 questions per subject, group-level acc
+
+baseline_fp32:
+  qwen3_0.6b_base:           # primary model so far
+    arc_easy: 57.95
+    arc_challenge: 38.14
+    boolq: 69.97
+    piqa: 69.80
+    hellaswag: 53.75
+    winogrande: 58.72
+    six_task_average: 58.05
+    wikitext2_ppl_full: 11.1417      # +/- 0.0783, 146 windows
+    valid_json_rate: 100.0
+    extract_field_acc: 99.4
+    extract_exact_match: 98.0
+    tool_selection_acc: 95.8
+    tool_arg_acc: 77.4
+    needle_overall: 100.0
+    triviaqa: 20.1                   # +/- 0.9
+    mmlu_cloze: 34.37                # +/- 0.62
+  smollm2_360m:
+    arc_easy: 68.01
+    arc_challenge: 38.40
+    boolq: 61.74
+    piqa: 71.98
+    hellaswag: 56.28
+    winogrande: 58.96
+    six_task_average: 59.23
+    wikitext2_ppl_full: 10.1658      # +/- 0.0690, 148 windows (different tokenizer: not comparable with Qwen3)
+    valid_json_rate: 99.3
+    extract_field_acc: 99.3
+    extract_exact_match: 97.4
+    tool_selection_acc: 75.6
+    tool_arg_acc: 60.7
+    needle_overall: 100.0
+    triviaqa: 27.3                   # +/- 1.0
+    mmlu_cloze: 33.51                # +/- 0.62
+
+context:
+  chance_six_task_average: 39.5      # 25, 25, ~62 (always "yes"), 50, 25, 50
+  noise_six_task_average_stderr: 0.44
+
+# A ternary model is USABLE if ALL of these hold (per model, relative to its own FP32 baseline above).
+usable:
+  six_task_average_min_fraction_of_fp32: 0.90     # qwen3: >= 52.24   smollm2: >= 53.31
+  wikitext2_ppl_max_multiple_of_fp32: 1.5         # qwen3: <= 16.71   smollm2: <= 15.25
+  valid_json_rate_min_points_below_fp32: 5.0      # qwen3: >= 95.0    smollm2: >= 94.3
+  needle_overall_min: 90.0
+
+# Stretch target ("good").
+good:
+  six_task_average_min_fraction_of_fp32: 0.95     # qwen3: >= 55.15   smollm2: >= 56.27
+  wikitext2_ppl_max_multiple_of_fp32: 1.25        # qwen3: <= 13.93   smollm2: <= 12.71
+  valid_json_rate_min_points_below_fp32: 2.0      # qwen3: >= 98.0    smollm2: >= 97.3
+  needle_overall_min: 95.0
+
+# Reported for every arm, never used as a pass/fail gate.
+secondary: [extract_field_acc, extract_exact_match, tool_selection_acc, tool_arg_acc, triviaqa, mmlu_cloze, needle_by_length]
+
+reporting_rules:
+  - Differences smaller than about 0.9 points on the six-task average (2 x 0.44) are reported as ties.
+  - Perplexity is only compared within one model (tokenizers differ between models).
+  - Absolute scores are not claimed to reproduce published model-card numbers (different harnesses).
