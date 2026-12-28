@@ -94,6 +94,7 @@ def main() -> None:
     out, cmds = build_steps(a)
     wanted = a.only.split(",") if a.only else STEPS
     (out / "logs").mkdir(parents=True, exist_ok=True)
+    failed = []
     for name in STEPS:
         if name not in wanted:
             continue
@@ -109,11 +110,15 @@ def main() -> None:
         if rc == 0:
             marker.write_text("ok\n")
         else:
+            failed.append(name)
             print(f"[{name}] FAILED (rc={rc}); last log lines:\n" + "\n".join(log.read_text(errors="replace").splitlines()[-12:]))
         summary = collect_summary(out)  # write partial results after every step
         (out / "summary.json").write_text(json.dumps(summary, indent=2))
     if not a.dry_run:
         print("\nSUMMARY", json.dumps(collect_summary(out), indent=2))
+        if failed:
+            print(f"\n!!! FAILED STEPS: {failed} (logs in {out / 'logs'} and {out / 'ppl.txt'})")
+            sys.exit(1)
 
 
 if __name__ == "__main__":
