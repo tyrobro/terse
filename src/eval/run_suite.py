@@ -15,11 +15,14 @@ Usage (repo root; --model is a local HF directory or a Hub id):
 """
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
+from src.bench.status import StatusWriter
 from src.eval.summarize import ORDER, read_run
 
 SIX = ",".join(ORDER)
@@ -45,6 +48,36 @@ def build_steps(a):
         "triviaqa": lm("triviaqa", 5, 20 if sm else 2000, "lmeval_triviaqa"),
         "mmlu": lm("mmlu_continuation", 0, 5 if sm else 100, "lmeval_mmlu"),
     }
+
+
+def fingerprint(a) -> dict:
+    """What a finished step must match to be reused: same model, dtype, size mode and weight file."""
+    fp = {"model": a.model, "dtype": a.dtype, "smoke": bool(a.smoke)}
+    w = Path(a.model) / "model.safetensors"
+    if w.exists():
+        st = w.stat()
+        fp.update(weights_size=st.st_size, weights_mtime=int(st.st_mtime))
+    return fp
+
+
+def git_commit() -> str:
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip() or "unknown"
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
+def check_marker(marker: Path, fp: dict):
+    """Returns (reuse: bool, message)."""
+    age_h = (time.time() - marker.stat().st_mtime) / 3600
+    try:
+        data = json.loads(marker.read_text())
+        same = data.get("fingerprint") == fp
+    except Exception:  # noqa: BLE001
+        return True, f"LEGACY marker written {age_h:.1f} h ago (cannot verify it matches this model): reusing; use --fresh to redo"
+    if same:
+        return True, f"already done {age_h:.1f} h ago for this exact model and settings (commit {data.get('commit')}): skipping"
+    return False, f"marker from {age_h:.1f} h ago was made with different settings/weights: re-running"
 
 
 def collect_summary(out_dir) -> dict:
@@ -88,6 +121,7 @@ def main() -> None:
     ap.add_argument("--dtype", default="float32", choices=["float32", "float16", "bfloat16"])
     ap.add_argument("--only", default=None, help="comma list of steps to run (default: all)")
     ap.add_argument("--smoke", action="store_true", help="tiny sizes: checks the plumbing, numbers are meaningless")
+    ap.add_argument("--fresh", action="store_true", help="ignore and delete finished-step markers, redo everything selected")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
@@ -95,25 +129,44 @@ def main() -> None:
     wanted = a.only.split(",") if a.only else STEPS
     (out / "logs").mkdir(parents=True, exist_ok=True)
     failed = []
-    for name in STEPS:
-        if name not in wanted:
-            continue
+    run_steps = [n for n in STEPS if n in wanted]
+    status = None if a.dry_run else StatusWriter(run_steps, title=a.tag, also=out / "status.json")
+    child_env = dict(os.environ, PYTHONUNBUFFERED="1")  # so step logs are live, not block-buffered
+    fp, commit = fingerprint(a), git_commit()
+    print(f"[suite] {a.tag}: model={a.model} dtype={a.dtype} smoke={a.smoke} commit={commit} steps={run_steps}", flush=True)
+    t_all = time.time()
+    for name in run_steps:
         marker, log = out / f"done.{name}", out / ("ppl.txt" if name == "ppl" else f"logs/{name}.log")
+        if a.fresh and marker.exists() and not a.dry_run:
+            marker.unlink()
         if marker.exists():
-            print(f"[{name}] already done, skipping")
-            continue
-        print(f"[{name}] {' '.join(cmds[name])}", flush=True)
+            reuse, msg = check_marker(marker, fp)
+            print(f"[{name}] {msg}", flush=True)
+            if reuse:
+                if status:
+                    status.start_step(name, log)
+                    status.end_step(name, skipped=True)
+                continue
+        print(f"[{name}] ({run_steps.index(name) + 1}/{len(run_steps)}) {time.strftime('%H:%M:%S')} {' '.join(cmds[name])}", flush=True)
         if a.dry_run:
             continue
+        status.start_step(name, log)
+        t0 = time.time()
         with open(log, "w", encoding="utf-8") as f:
-            rc = subprocess.run(cmds[name], stdout=f, stderr=subprocess.STDOUT).returncode
+            rc = subprocess.run(cmds[name], stdout=f, stderr=subprocess.STDOUT, env=child_env).returncode
+        print(f"[{name}] finished rc={rc} in {(time.time() - t0) / 60:.1f} min", flush=True)
         if rc == 0:
-            marker.write_text("ok\n")
+            marker.write_text(json.dumps({"fingerprint": fp, "commit": commit, "finished": time.time()}))
         else:
             failed.append(name)
-            print(f"[{name}] FAILED (rc={rc}); last log lines:\n" + "\n".join(log.read_text(errors="replace").splitlines()[-12:]))
+            print(f"[{name}] FAILED (rc={rc}); last log lines:\n" + "\n".join(log.read_text(errors="replace").splitlines()[-12:]), flush=True)
+        status.end_step(name, ok=(rc == 0))
         summary = collect_summary(out)  # write partial results after every step
+        summary["meta"] = {"model": a.model, "tag": a.tag, "commit": commit, "updated": time.strftime("%Y-%m-%d %H:%M:%S")}
         (out / "summary.json").write_text(json.dumps(summary, indent=2))
+    if status:
+        status.finish(ok=not failed)
+        print(f"[suite] {a.tag}: {len(run_steps) - len(failed)}/{len(run_steps)} steps ok in {(time.time() - t_all) / 60:.1f} min", flush=True)
     if not a.dry_run:
         print("\nSUMMARY", json.dumps(collect_summary(out), indent=2))
         if failed:
