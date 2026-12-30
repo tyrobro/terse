@@ -1,0 +1,30 @@
+{
+  "wikitext2_ppl": 1787763.9771,
+  "wikitext2_ppl_err": 20920.72298,
+  "tasks": {
+    "arc_easy": 26.47,
+    "arc_challenge": 25.43,
+    "boolq": 53.36,
+    "piqa": 50.05,
+    "hellaswag": 26.45,
+    "winogrande": 48.93
+  },
+  "six_task_average": 38.45,
+  "struct": {
+    "valid_json_rate": 0.0,
+    "extract_valid_json_rate": 0.0,
+    "extract_field_acc": 0.0,
+    "extract_exact_match": 0.0,
+    "tool_valid_json_rate": 0.0,
+    "tool_selection_acc": 0.0,
+    "tool_arg_acc": 0.0
+  },
+  "needle": {
+    "overall": 0.0
+  },
+  "needle_by_length": {
+    "512": 0.0,
+    "1024": 0.0,
+    "2048": 0.0
+  }
+}

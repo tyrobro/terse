@@ -1,0 +1,31 @@
+{
+  "wikitext2_ppl": 12.411,
+  "wikitext2_ppl_err": 0.53464,
+  "tasks": {
+    "arc_easy": 45.0,
+    "arc_challenge": 20.0,
+    "boolq": 80.0,
+    "piqa": 70.0,
+    "hellaswag": 35.0,
+    "winogrande": 75.0
+  },
+  "six_task_average": 54.17,
+  "triviaqa": 10.0,
+  "struct": {
+    "valid_json_rate": 100.0,
+    "extract_valid_json_rate": 100.0,
+    "extract_field_acc": 100.0,
+    "extract_exact_match": 100.0,
+    "tool_valid_json_rate": 100.0,
+    "tool_selection_acc": 100.0,
+    "tool_arg_acc": 92.5
+  },
+  "needle": {
+    "overall": 100.0
+  },
+  "needle_by_length": {
+    "512": 100.0,
+    "1024": 100.0,
+    "2048": 100.0
+  }
+}

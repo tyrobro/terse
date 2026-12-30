@@ -1,0 +1,9 @@
+{
+  "triviaqa": 27.3,
+  "meta": {
+    "model": "HuggingFaceTB/SmolLM2-360M",
+    "tag": "fp_smollm2_capcheck",
+    "commit": "185cf1e",
+    "updated": "2026-12-30 03:36:48"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "triviaqa": 20.1,
+  "meta": {
+    "model": "Qwen/Qwen3-0.6B-Base",
+    "tag": "fp_qwen3base_capcheck",
+    "commit": "185cf1e",
+    "updated": "2026-12-30 03:39:38"
+  }
+}

@@ -1,0 +1,23 @@
+{
+ "title": "a0_smollm2",
+ "state": "done",
+ "steps": [
+  "mmlu"
+ ],
+ "n_steps": 1,
+ "step": null,
+ "step_index": 1,
+ "step_log": null,
+ "steps_done": [
+  "mmlu"
+ ],
+ "steps_skipped": [],
+ "steps_failed": [],
+ "step_seconds": {
+  "mmlu": 1107
+ },
+ "started": 1798601808.524059,
+ "step_started": null,
+ "updated": 1798602915.6113908,
+ "note": ""
+}

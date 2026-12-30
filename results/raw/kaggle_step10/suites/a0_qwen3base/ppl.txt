@@ -1,0 +1,33 @@
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (299078 > 131072). Running this sequence through the model will result in indexing errors
+299078 tokens, 146 full windows of 2048
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<01:42,  3.02it/s]Loading weights:  48%|████▊     | 148/310 [00:00<00:00, 442.83it/s]Loading weights:  75%|███████▌  | 233/310 [00:00<00:00, 446.81it/s]Loading weights:  97%|█████████▋| 300/310 [00:00<00:00, 446.66it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 394.47it/s]
+  chunk 5/146  running PPL 3175058.9908  (6s)
+  chunk 10/146  running PPL 1524116.3034  (12s)
+  chunk 15/146  running PPL 1529732.1841  (19s)
+  chunk 20/146  running PPL 1630310.5502  (25s)
+  chunk 25/146  running PPL 1655447.2431  (32s)
+  chunk 30/146  running PPL 1895879.0263  (39s)
+  chunk 35/146  running PPL 2147694.8637  (45s)
+  chunk 40/146  running PPL 2113048.2666  (52s)
+  chunk 45/146  running PPL 2199708.2390  (59s)
+  chunk 50/146  running PPL 2171827.5184  (65s)
+  chunk 55/146  running PPL 2143410.4205  (71s)
+  chunk 60/146  running PPL 2105871.1302  (78s)
+  chunk 65/146  running PPL 2220542.8715  (84s)
+  chunk 70/146  running PPL 2295644.7637  (90s)
+  chunk 75/146  running PPL 2293582.6962  (97s)
+  chunk 80/146  running PPL 2264883.8885  (103s)
+  chunk 85/146  running PPL 2273553.5532  (109s)
+  chunk 90/146  running PPL 2279684.9012  (116s)
+  chunk 95/146  running PPL 2286620.8432  (122s)
+  chunk 100/146  running PPL 2382090.0875  (129s)
+  chunk 105/146  running PPL 2454317.0456  (135s)
+  chunk 110/146  running PPL 2462675.5588  (142s)
+  chunk 115/146  running PPL 2454831.4098  (148s)
+  chunk 120/146  running PPL 2428387.1997  (154s)
+  chunk 125/146  running PPL 2396953.1115  (161s)
+  chunk 130/146  running PPL 2392985.6720  (167s)
+  chunk 135/146  running PPL 2398248.3506  (174s)
+  chunk 140/146  running PPL 2379090.6053  (180s)
+  chunk 145/146  running PPL 2408665.9122  (187s)
+Final estimate: PPL = 2411651.4160 +/- 26585.63235  (146 chunks, 149358 tokens)

@@ -69,7 +69,7 @@ def _job_lines(name, info, status_path, log_path, now, stall_s):
     if info["state"] == "queued":
         return [f"  {name:<24} queued"]
     gpu = f"GPU{info['gpu']}"
-    elapsed = f"{(now - info['t0']) / 60:.1f} min"
+    elapsed = f"{((info.get('t1') or now) - info['t0']) / 60:.1f} min"
     if info["state"] == "done":
         head = f"  {name:<24} {gpu} FINISHED rc={info['rc']} in {elapsed}"
     else:
@@ -131,7 +131,7 @@ def run_jobs(jobs, gpus=(0, 1), log_dir="/kaggle/working/out/logs", poll=120, st
                 procs[name] = p
                 rc = p.wait()
             with lock:
-                info[name].update(state="done", rc=rc)
+                info[name].update(state="done", rc=rc, t1=time.time())
             return rc
         except Exception as e:  # noqa: BLE001
             with lock:

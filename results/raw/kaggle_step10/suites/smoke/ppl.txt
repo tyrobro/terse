@@ -1,0 +1,4 @@
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (299078 > 131072). Running this sequence through the model will result in indexing errors
+299078 tokens, 146 full windows of 2048
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<02:31,  2.05it/s]Loading weights:  86%|████████▌ | 267/310 [00:00<00:00, 595.22it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 474.16it/s]
+Final estimate: PPL = 12.4110 +/- 0.53464  (4 chunks, 4092 tokens)

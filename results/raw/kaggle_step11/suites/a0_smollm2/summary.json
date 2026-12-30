@@ -1,0 +1,9 @@
+{
+  "mmlu_continuation": 22.6,
+  "meta": {
+    "model": "/kaggle/working/ckpt/a0_smollm2",
+    "tag": "a0_smollm2",
+    "commit": "185cf1e",
+    "updated": "2026-12-30 03:55:15"
+  }
+}

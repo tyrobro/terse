@@ -14,6 +14,7 @@ Usage (repo root; --model is a local HF directory or a Hub id):
     python -m src.eval.run_suite --model ... --tag t --out ... --dry-run         # print the commands only
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -46,8 +47,10 @@ def build_steps(a):
         "needle": [py, "-m", "src.eval.needle_probe", "--model", a.model, "--device", a.device, "--dtype", a.dtype,
                    "--per-cell", "2" if sm else "20", "--out", str(out / "probe_needle.json")],
         # cap generation at 32 new tokens: answers are short, and a collapsed model that never emits a stop
-        # sequence would otherwise generate the harness default (256) for every question (~7 s each)
-        "triviaqa": lm("triviaqa", 5, 20 if sm else 2000, "lmeval_triviaqa") + ["--gen_kwargs", "max_gen_toks=32"],
+        # sequence would otherwise generate for every question up to the cap (harness default 256: ~7 s each).
+        # max_new_tokens is set explicitly because a model's own generation_config (Qwen3: max_new_tokens=2048)
+        # silently overrides max_gen_toks.
+        "triviaqa": lm("triviaqa", 5, 20 if sm else 2000, "lmeval_triviaqa") + ["--gen_kwargs", "max_gen_toks=32,max_new_tokens=32"],
         "mmlu": lm("mmlu_continuation", 0, 5 if sm else 100, "lmeval_mmlu"),
     }
 
@@ -60,6 +63,11 @@ def fingerprint(a) -> dict:
         st = w.stat()
         fp.update(weights_size=st.st_size, weights_mtime=int(st.st_mtime))
     return fp
+
+
+def cmd_hash(argv) -> str:
+    """Identifies the exact step command (arguments only, not the python path)."""
+    return hashlib.sha1(" ".join(argv[1:]).encode()).hexdigest()[:10]
 
 
 def git_commit() -> str:
@@ -79,7 +87,7 @@ def check_marker(marker: Path, fp: dict):
         return True, f"LEGACY marker written {age_h:.1f} h ago (cannot verify it matches this model): reusing; use --fresh to redo"
     if same:
         return True, f"already done {age_h:.1f} h ago for this exact model and settings (commit {data.get('commit')}): skipping"
-    return False, f"marker from {age_h:.1f} h ago was made with different settings/weights: re-running"
+    return False, f"marker from {age_h:.1f} h ago was made with different model/settings/command: re-running"
 
 
 def collect_summary(out_dir) -> dict:
@@ -142,7 +150,7 @@ def main() -> None:
         if a.fresh and marker.exists() and not a.dry_run:
             marker.unlink()
         if marker.exists():
-            reuse, msg = check_marker(marker, fp)
+            reuse, msg = check_marker(marker, dict(fp, cmd=cmd_hash(cmds[name])))
             print(f"[{name}] {msg}", flush=True)
             if reuse:
                 if status:
@@ -158,7 +166,7 @@ def main() -> None:
             rc = subprocess.run(cmds[name], stdout=f, stderr=subprocess.STDOUT, env=child_env).returncode
         print(f"[{name}] finished rc={rc} in {(time.time() - t0) / 60:.1f} min", flush=True)
         if rc == 0:
-            marker.write_text(json.dumps({"fingerprint": fp, "commit": commit, "finished": time.time()}))
+            marker.write_text(json.dumps({"fingerprint": dict(fp, cmd=cmd_hash(cmds[name])), "commit": commit, "finished": time.time()}))
         else:
             failed.append(name)
             print(f"[{name}] FAILED (rc={rc}); last log lines:\n" + "\n".join(log.read_text(errors="replace").splitlines()[-12:]), flush=True)
