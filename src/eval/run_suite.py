@@ -45,7 +45,9 @@ def build_steps(a):
                    "--n", "40" if sm else "1000", "--out", str(out / "probe_struct.json")],
         "needle": [py, "-m", "src.eval.needle_probe", "--model", a.model, "--device", a.device, "--dtype", a.dtype,
                    "--per-cell", "2" if sm else "20", "--out", str(out / "probe_needle.json")],
-        "triviaqa": lm("triviaqa", 5, 20 if sm else 2000, "lmeval_triviaqa"),
+        # cap generation at 32 new tokens: answers are short, and a collapsed model that never emits a stop
+        # sequence would otherwise generate the harness default (256) for every question (~7 s each)
+        "triviaqa": lm("triviaqa", 5, 20 if sm else 2000, "lmeval_triviaqa") + ["--gen_kwargs", "max_gen_toks=32"],
         "mmlu": lm("mmlu_continuation", 0, 5 if sm else 100, "lmeval_mmlu"),
     }
 
