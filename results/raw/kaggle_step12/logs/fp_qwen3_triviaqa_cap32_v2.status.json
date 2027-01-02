@@ -1,0 +1,23 @@
+{
+ "title": "fp_qwen3base_capcheck",
+ "state": "done",
+ "steps": [
+  "triviaqa"
+ ],
+ "n_steps": 1,
+ "step": null,
+ "step_index": 1,
+ "step_log": null,
+ "steps_done": [
+  "triviaqa"
+ ],
+ "steps_skipped": [],
+ "steps_failed": [],
+ "step_seconds": {
+  "triviaqa": 708
+ },
+ "started": 1798645196.8868854,
+ "step_started": null,
+ "updated": 1798645904.9096594,
+ "note": ""
+}

@@ -30,11 +30,11 @@ SIX = ",".join(ORDER)
 STEPS = ["ppl", "six", "struct", "needle", "triviaqa", "mmlu"]
 
 
-def build_steps(a):
+def build_steps(a, gen_model=None):
     out = Path(a.out) / a.tag
     py, sm = sys.executable, a.smoke
-    lm = lambda tasks, shots, limit, sub: [  # noqa: E731
-        py, "-m", "lm_eval", "run", "--model", "hf", "--model_args", f"pretrained={a.model},dtype={a.dtype}",
+    lm = lambda tasks, shots, limit, sub, model=None: [  # noqa: E731
+        py, "-m", "lm_eval", "run", "--model", "hf", "--model_args", f"pretrained={model or a.model},dtype={a.dtype}",
         "--tasks", tasks, "--num_fewshot", str(shots), "--batch_size", "auto", "--device", a.device,
         "--output_path", str(out / sub), *(["--limit", str(limit)] if limit else []),
     ]
@@ -48,9 +48,10 @@ def build_steps(a):
                    "--per-cell", "2" if sm else "20", "--out", str(out / "probe_needle.json")],
         # cap generation at 32 new tokens: answers are short, and a collapsed model that never emits a stop
         # sequence would otherwise generate for every question up to the cap (harness default 256: ~7 s each).
-        # max_new_tokens is set explicitly because a model's own generation_config (Qwen3: max_new_tokens=2048)
-        # silently overrides max_gen_toks.
-        "triviaqa": lm("triviaqa", 5, 20 if sm else 2000, "lmeval_triviaqa") + ["--gen_kwargs", "max_gen_toks=32,max_new_tokens=32"],
+        # NOTE: lm-eval turns this cap into generate(max_length=...), and HF lets a model's own generation_config
+        # max_new_tokens (Qwen3: 2048) override it. gen_model is therefore a copy whose generation_config has no
+        # max_new_tokens (see generation_safe_model).
+        "triviaqa": lm("triviaqa", 5, 20 if sm else 2000, "lmeval_triviaqa", model=gen_model) + ["--gen_kwargs", "max_gen_toks=32"],
         "mmlu": lm("mmlu_continuation", 0, 5 if sm else 100, "lmeval_mmlu"),
     }
 
@@ -63,6 +64,56 @@ def fingerprint(a) -> dict:
         st = w.stat()
         fp.update(weights_size=st.st_size, weights_mtime=int(st.st_mtime))
     return fp
+
+
+def generation_safe_model(a, out_root) -> str:
+    """Return a model path whose generation_config has no max_new_tokens.
+
+    lm-eval converts the generation cap into generate(max_length=...), and HF gives a generation_config
+    max_new_tokens priority over max_length, so the cap is silently ignored for such models (Qwen3 ships
+    max_new_tokens=2048). Local model directories are edited in place; for a Hub id we build a directory of
+    symlinks to the cached snapshot plus a patched generation_config.json.
+    """
+    p = Path(a.model)
+    try:
+        if p.is_dir():
+            gc = p / "generation_config.json"
+            if not gc.exists():
+                return a.model
+            cfg = json.loads(gc.read_text())
+            if "max_new_tokens" in cfg:
+                cfg.pop("max_new_tokens")
+                gc.write_text(json.dumps(cfg, indent=2))
+                print(f"[suite] removed max_new_tokens from {gc} so the generation cap applies", flush=True)
+            return a.model
+        from huggingface_hub import hf_hub_download, snapshot_download
+
+        try:
+            cfg = json.loads(Path(hf_hub_download(a.model, "generation_config.json")).read_text())
+        except Exception:  # noqa: BLE001  (no generation_config.json in the repo)
+            return a.model
+        if "max_new_tokens" not in cfg:
+            return a.model
+        snap = Path(snapshot_download(a.model))
+        dst = Path(out_root) / "_patched_models" / a.model.replace("/", "__")
+        dst.mkdir(parents=True, exist_ok=True)
+        for f in snap.iterdir():
+            link = dst / f.name
+            if f.name == "generation_config.json" or link.exists():
+                continue
+            try:
+                link.symlink_to(f.resolve())
+            except OSError:
+                import shutil
+
+                shutil.copy(f, link)
+        cfg.pop("max_new_tokens")
+        (dst / "generation_config.json").write_text(json.dumps(cfg, indent=2))
+        print(f"[suite] {a.model} sets max_new_tokens in its generation_config; using patched copy {dst}", flush=True)
+        return str(dst)
+    except Exception as e:  # noqa: BLE001
+        print(f"[suite] WARNING: could not make a generation-safe model ({type(e).__name__}: {e}); the TriviaQA cap may not apply", flush=True)
+        return a.model
 
 
 def cmd_hash(argv) -> str:
@@ -135,8 +186,11 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
-    out, cmds = build_steps(a)
     wanted = a.only.split(",") if a.only else STEPS
+    gen_model = a.model
+    if "triviaqa" in wanted and not a.dry_run:
+        gen_model = generation_safe_model(a, a.out)
+    out, cmds = build_steps(a, gen_model)
     (out / "logs").mkdir(parents=True, exist_ok=True)
     failed = []
     run_steps = [n for n in STEPS if n in wanted]
